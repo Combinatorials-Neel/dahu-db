@@ -17,7 +17,7 @@ from time import sleep
 
 import streamlit as st
 
-from components.general import init_page, compact_datetime_str, \
+from pages.components.general import init_page, compact_datetime_str, \
     datetime_sentence, switch_page_bttn
 from logic.app_restoration import Snapshot
 from logic.constants import SessionKeys as Sk
@@ -132,7 +132,7 @@ def body():
     st.download_button(
         'Download as XLSX',
         data=database_to_excel_file_bytes(),
-        file_name=f'dahu_2_db_{compact_datetime_str(datetime.now())}.xlsx'
+        file_name=f'dahu_db_{compact_datetime_str(datetime.now())}.xlsx'
     )
 
     st.divider()

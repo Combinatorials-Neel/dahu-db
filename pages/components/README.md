@@ -4,7 +4,7 @@ Everything that more than one page draws: page start-up, navigation
 buttons and links, the sidebar of the browsing pages, the header of the
 inspect pages, and all the input forms (`forms/`). The page files in
 `pages/` import from here; this folder imports from `logic/` (models,
-constants, page list, backups). Import it as `from components.… import …`
+constants, page list, backups). Import it as `from pages.components.… import …`
 (never `pages.components…`): Streamlit puts `pages/` itself on Python's
 import path.
 
@@ -48,7 +48,7 @@ A few words used below:
   - `switch_to_submit_successful`: what a form page calls after saving.
   - `current_params`: the query parameters of the current URL.
   - Smaller helpers: `show_html_link` and `st_page_link_html` (links with
-    absolute URLs built from `DOMAIN` in `dahu_2_config.py`), `icon`,
+    absolute URLs built from `DOMAIN` in `../../dahu_db_config.py`), `icon`,
     `colored`, and date formatting (`extensive_date_str`...).
 - **`browsing.py`**: pieces of the browsing pages (the tables of
   libraries, targets, substrates, patterns and recipes).

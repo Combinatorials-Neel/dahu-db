@@ -9,9 +9,9 @@ delete the target, and add, edit or delete states.
 import streamlit as st
 from PIL import Image
 
-from components.general import init_page, switch_page_bttn, \
+from pages.components.general import init_page, switch_page_bttn, \
     switch_to_submit_successful, email_html, extensive_date_str, icon
-from components.inspection import inspect_page_header
+from pages.components.inspection import inspect_page_header
 from logic.constants import IdType
 from logic.lab_modelization.db_models import Target, DeteriorationState
 from logic.math_tools import get_constrained_size
@@ -27,7 +27,7 @@ def main_page():
     (writes an `AppLog` row) and rerun the script (Streamlit runs the
     page script again from the top to redraw it).
     """
-    from components.general import current_params
+    from pages.components.general import current_params
     target_id = current_params()[IdType.TARGET]
     target: Target = Target.get_by_id(target_id)
 

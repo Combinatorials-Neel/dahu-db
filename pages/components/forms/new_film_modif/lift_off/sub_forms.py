@@ -2,14 +2,13 @@
 
 `LiftOffForm` is used by `RootForm` in `new_film_modif/sub_forms.py`.
 Its `default_lift_off` argument prefills the form from an existing
-lift-off; no page passes one yet, since there is no page to edit a film
-modification.
+lift-off (`pages/edit_film_modif.py`).
 """
 
-from components.forms.base_classes import Form, PausePageRun
-from components.forms.new_film_modif.fields import UsedUltrasoundField, \
+from pages.components.forms.base_classes import Form, PausePageRun
+from pages.components.forms.new_film_modif.fields import UsedUltrasoundField, \
     UltrasoundConfigField
-from components.forms.new_film_modif.shared import EtchingForm
+from pages.components.forms.new_film_modif.shared import EtchingForm
 from logic.lab_modelization.db_models import LiftOffEtching, FilmModification, \
     Etching
 
@@ -30,17 +29,20 @@ class LiftOffForm(Form):
 
         Args:
             default_lift_off: Existing lift-off to prefill from, or
-                None. Its `used_ultrasound` is a bool, while the field
-                expects "Yes" or "No" (see DOC_NOTES.md).
+                None.
 
         Raises:
             PausePageRun: See `EtchingForm.__init__`.
         """
+        if default_lift_off is None:
+            db_used_ultrasound = None
+        else:
+            # The DB stores a bool, the field shows "Yes" or "No".
+            db_used_ultrasound = (UsedUltrasoundField.Option.YES
+                                  if default_lift_off.used_ultrasound
+                                  else UsedUltrasoundField.Option.NO)
         used_ultrasound_fld = UsedUltrasoundField(
-            form_default=None,
-            db_default=default_lift_off.used_ultrasound  # TODO expects `'Yes'`/`'No'`
-            if default_lift_off else None,
-        )
+            form_default=None, db_default=db_used_ultrasound)
         ultrasound_config_fld = UltrasoundConfigField(
             form_default='',
             db_default=default_lift_off.ultrasound_config

@@ -5,8 +5,8 @@ from typing import Callable
 
 import streamlit as st
 
-from components.browsing import INSPECT_BUTTON_KEY
-from components.general import switch_page_bttn
+from pages.components.browsing import INSPECT_BUTTON_KEY
+from pages.components.general import switch_page_bttn
 from logic.constants import IdType
 from logic.global_variables import sess
 from logic.lab_modelization.db_enums import SputteringSystem

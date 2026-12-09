@@ -23,7 +23,7 @@ from streamlit.runtime.scriptrunner import (
     add_script_run_ctx, get_script_run_ctx
 )
 
-from dahu_2_config import DOMAIN, PROBLEM_CHECK_INTERVAL
+from dahu_db_config import DOMAIN, PROBLEM_CHECK_INTERVAL
 from logic.constants import (
     SessionKeys as Sk, REDIRECT_PATH, RESOURCE_TYPE, OBJ_ID,
     IdType

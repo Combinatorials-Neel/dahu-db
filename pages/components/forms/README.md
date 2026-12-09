@@ -89,7 +89,8 @@ forms, ending with `RootForm`), and has its own `README.md`.
 - **`edit_deterioration_state/`**: change an existing state.
 - **`edit_film_layers/`**: change the targets and layers of a film.
 - **`new_film_modif/`**: an annealing or etching of a film, with one
-  subfolder per kind.
+  subfolder per kind. Its `RootForm` is also the form of the edit page
+  (there is no `edit_film_modif/` folder).
 - **`new_charac/`**: a characterization of a film (EDX for now), with
   its data file.
 - **`edit_charac/`**: change an existing characterization; reuses the

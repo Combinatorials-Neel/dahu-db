@@ -9,10 +9,10 @@ forms.
 
 import streamlit as st
 
-from components.forms.base_classes import Form, PausePageRun
-from components.forms.new_deterioration_state.fields import MadeByField, \
+from pages.components.forms.base_classes import Form, PausePageRun
+from pages.components.forms.new_deterioration_state.fields import MadeByField, \
     IsItReallyDeteriorationField as Iirdf
-from components.forms.new_target.sub_forms import DeteriorationStateForm
+from pages.components.forms.new_target.sub_forms import DeteriorationStateForm
 from logic.constants import CookieKeys as Ck
 from logic.cookie_init import new_controller
 from logic.lab_modelization.db_models import Target, DeteriorationState

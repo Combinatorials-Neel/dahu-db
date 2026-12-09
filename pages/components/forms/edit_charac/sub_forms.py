@@ -9,8 +9,8 @@ from datetime import date
 
 import streamlit as st
 
-from components.forms.base_classes import FileLabelField, Form
-from components.forms.new_charac.sub_forms import (
+from pages.components.forms.base_classes import FileLabelField, Form
+from pages.components.forms.new_charac.sub_forms import (
     CHARAC_TYPES, CharacBaseInfoForm)
 from logic.lab_modelization.base_classes import _BaseModel  # noqa Private
 from logic.lab_modelization.db_models import (

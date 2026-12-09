@@ -34,6 +34,7 @@ class IdType(StrEnum):
     SUB = 'substrate_id'  # A `Substrate`.
     STATE = 'state_id'  # A target's `DeteriorationState`.
     CHARAC = 'charac_id'  # A `Charac`.
+    FILM_MODIF = 'film_modif_id'  # A `FilmModification`.
 
 
 # Option of the "made after" selectbox of the film modification form that
@@ -54,7 +55,7 @@ REDIRECT_PATH = 'redirect_path'
 RESOURCE_TYPE = 'object_type'
 OBJ_ID = 'object_id'
 # Time zone of the lab, used wherever timezone-aware dates are compared.
-DAHU_2_TIMEZONE = 'Europe/Paris'
+DAHU_DB_TIMEZONE = 'Europe/Paris'
 # Name of the Pint unit system that the DB uses: SI, so that the
 # quantities are stored in SI base units (m, s, K, kg...).
 DB_UNIT_SYSTEM = 'SI'
@@ -63,7 +64,7 @@ DB_UNIT_SYSTEM = 'SI'
 ROOM_TEMPERATURE_CELSIUS = 20
 # Paths are relative to the working directory, so the app must be started
 # from the repository root.
-DB_PATH = Path('user_data/dahu_2.db')  # The SQLite database file.
+DB_PATH = Path('user_data/dahu_db.db')  # The SQLite database file.
 USER_DATA_PATH = Path('user_data')  # DB and all uploaded files.
 # Number of log entries per page on the logs page.
 LOG_PAGE_LENGTH = 50

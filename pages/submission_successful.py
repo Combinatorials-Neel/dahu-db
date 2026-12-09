@@ -13,7 +13,7 @@ button when no next page was given.
 """
 import streamlit as st
 
-from components.general import init_page, current_params, switch_page_bttn
+from pages.components.general import init_page, current_params, switch_page_bttn
 from logic.constants import REDIRECT_PATH, RESOURCE_TYPE, OBJ_ID
 from logic.page_list import pages
 

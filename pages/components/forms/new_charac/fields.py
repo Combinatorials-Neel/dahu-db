@@ -8,9 +8,9 @@ themselves. They are assembled in `sub_forms.py`.
 """
 import streamlit as st
 
-from components.charac_info import modif_label
-from components.forms.base_classes import Field, FieldType as Ft
-from dahu_2_config import MAX_UPLOAD_SIZE_MB
+from pages.components.charac_info import modif_label
+from pages.components.forms.base_classes import Field, FieldType as Ft
+from dahu_db_config import MAX_UPLOAD_SIZE_MB
 from logic.lab_modelization.db_enums import CharacType
 from logic.lab_modelization.db_models import FilmModification, Film
 

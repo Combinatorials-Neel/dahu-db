@@ -15,7 +15,7 @@ import streamlit as st
 sess = st.session_state  # Shorthand.
 
 # True when the app runs on the production PC, False in development.
-# It selects the settings block in `dahu_2_config.py`. Any other value of
+# It selects the settings block in `dahu_db_config.py`. Any other value of
 # the environment variable raises an error at import (a missing variable
 # raises a `KeyError`), so no settings block is chosen by default.
 if os.environ['dahu_db_production_mode'] == 'False':

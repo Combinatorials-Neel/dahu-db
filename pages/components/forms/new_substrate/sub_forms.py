@@ -11,8 +11,8 @@ its default, so its fields are prefilled from the DB.
 
 import streamlit as st
 
-from components.forms.base_classes import Form
-from components.forms.new_substrate.fields import (
+from pages.components.forms.base_classes import Form
+from pages.components.forms.new_substrate.fields import (
     HasCrystalOrientationField, HField, KField, LField, StoichiometryField,
     ThicknessField, LayerCountField, SubstrateLabelField, CommentField
 )

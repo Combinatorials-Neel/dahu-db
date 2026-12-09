@@ -21,7 +21,7 @@ page.
 
 import streamlit as st
 
-from components.forms.base_classes import Field, FieldType as Ft, UnitField
+from pages.components.forms.base_classes import Field, FieldType as Ft, UnitField
 from logic.constants import SessionKeys as Sk
 from logic.lab_modelization.db_enums import (
     SputteringSystem, FilmLayerFunction,

@@ -9,7 +9,7 @@ from enum import StrEnum
 
 import streamlit as st
 
-from components.forms.base_classes import Field, FieldType as Ft
+from pages.components.forms.base_classes import Field, FieldType as Ft
 from logic.utils import is_valid_email_address, all_email_addresses
 
 

@@ -8,14 +8,13 @@ but `AnnealingStep`s, the points between phases, so `n` phases give
 
 `AnnealingForm` is the entry point, used by `RootForm` in
 `new_film_modif/sub_forms.py`. Its `default_...` arguments prefill the
-form from an existing annealing; no page passes one yet, since there is
-no page to edit a film modification.
+form from an existing annealing (`pages/edit_film_modif.py`).
 """
 
 import streamlit as st
 
-from components.forms.base_classes import Form, PausePageRun
-from components.forms.new_film_modif.fields import (
+from pages.components.forms.base_classes import Form, PausePageRun
+from pages.components.forms.new_film_modif.fields import (
     PhaseTypeField, FurnaceField, \
     StartPressureField, PumpingDurationField, IsRoomTemperatureField, \
     ReachedTempField, PhaseDurationField, AnnealingAtmosphereField, \
@@ -114,9 +113,8 @@ class RampPhaseForm(Form):
         """Draw the checkbox, the temperature (if needed) and duration.
 
         Args:
-            default_reached_temp: Prefilled temperature, or None. The
-                caller passes a DB value in K, but it is shown as °C
-                without conversion (see the TODO below).
+            default_reached_temp: Prefilled temperature in K (DB
+                value; the field shows it in °C), or None.
             default_duration: Prefilled duration, in s, or None.
             default_is_room_temp: Prefilled checkbox state, or None.
             key: Makes the widget keys of this phase unique on the page.
@@ -127,10 +125,6 @@ class RampPhaseForm(Form):
                 key=key,
                 form_default=default_is_room_temp,
             )
-            # TODO passes DB values (K) to `ReachedTempField` as
-            #   `form_default`, which is not converted (only
-            #   `db_default` is), so an edit page would show kelvins
-            #   labelled °C.
             # The temperature is only asked when the ramp doesn't go to
             # room temperature, so `disabled` below is always falsy.
             if is_room_temp_fld.value is not True:
@@ -366,10 +360,9 @@ class PhaseListForm(Form):
             default_stoichio = ''
 
             if default_annealing:
-                # `steps` is a backref (the query of the steps pointing
-                # to this annealing) without ORDER BY, so their order
-                # isn't guaranteed (see DOC_NOTES.md).
-                db_steps = default_annealing.steps  # TODO not ordered?
+                # `steps` is a backref without ORDER BY, hence
+                # `ordered_steps`.
+                db_steps = default_annealing.ordered_steps
                 try:
                     db_phase_start = db_steps[phase_idx]
                     db_phase_end = db_steps[phase_idx + 1]

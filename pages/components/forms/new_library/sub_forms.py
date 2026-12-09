@@ -33,8 +33,8 @@ from typing import cast, Any
 
 import streamlit as st
 
-from components.forms.base_classes import Form, PausePageRun
-from components.forms.new_library.fields import (
+from pages.components.forms.base_classes import Form, PausePageRun
+from pages.components.forms.new_library.fields import (
     LibLabelField, CommentField, FilmLabelField, MadeOnField,
     MadeByField, SubstrateField, DepositTempField, NominalThicknessField,
     ShadowMaskField, NominalStoichioField, FilmLayerFunctionField,

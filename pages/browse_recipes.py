@@ -8,8 +8,8 @@ from typing import Iterable
 
 import streamlit as st
 
-from components.browsing import browser_side_bar, file_row
-from components.general import init_page, show_html_link
+from pages.components.browsing import browser_side_bar, file_row
+from pages.components.general import init_page, show_html_link
 from logic.lab_modelization.db_models import Recipe
 from logic.page_list import pages
 

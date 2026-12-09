@@ -8,9 +8,9 @@ sent to the new library's page.
 """
 import streamlit as st
 
-from components.forms.base_classes import PausePageRun
-from components.forms.new_library.sub_forms import RootForm
-from components.general import init_page, switch_to_submit_successful
+from pages.components.forms.base_classes import PausePageRun
+from pages.components.forms.new_library.sub_forms import RootForm
+from pages.components.general import init_page, switch_to_submit_successful
 from logic.constants import IdType
 from logic.lab_modelization.base_classes import db
 from logic.page_list import pages

@@ -10,9 +10,9 @@ then sent to the film's library page.
 """
 import streamlit as st
 
-from components.forms.base_classes import PausePageRun
-from components.forms.new_film_modif.sub_forms import RootForm
-from components.general import init_page, \
+from pages.components.forms.base_classes import PausePageRun
+from pages.components.forms.new_film_modif.sub_forms import RootForm
+from pages.components.general import init_page, \
     switch_to_submit_successful, current_params
 from logic.constants import SessionKeys as Sk, IdType
 from logic.lab_modelization.base_classes import db

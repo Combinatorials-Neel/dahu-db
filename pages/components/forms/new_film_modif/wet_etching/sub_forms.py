@@ -2,19 +2,18 @@
 
 `WetEtchingForm` is used by `RootForm` in `new_film_modif/sub_forms.py`.
 Its `default_wet_etch` argument prefills the form from an existing
-etching; no page passes one yet, since there is no page to edit a film
-modification.
+etching (`pages/edit_film_modif.py`).
 """
 
 import streamlit as st
 
-from components.forms.base_classes import Form, PausePageRun
-from components.forms.new_film_modif.fields import HardBakeTempField, \
+from pages.components.forms.base_classes import Form, PausePageRun
+from pages.components.forms.new_film_modif.fields import HardBakeTempField, \
     AcidEtchingDurationField, UsedUltrasoundField, \
     UltrasoundConfigField, EtchingDepthSpeedField, EtchingLateralSpeedField, \
     BaseField, AcidField, SolventField, SolventCountField, \
     DevelopmentDurationField
-from components.forms.new_film_modif.shared import \
+from pages.components.forms.new_film_modif.shared import \
     EtchingForm
 from logic.lab_modelization.db_models import WetEtching, \
     Etching, FilmModification, EtchingSolvent
@@ -53,8 +52,7 @@ class WetEtchingForm(Form):
 
         Args:
             default_wet_etch: Existing etching to prefill from, or
-                None. Its `used_ultrasound` is a bool, while the field
-                expects "Yes" or "No" (see DOC_NOTES.md).
+                None.
 
         Raises:
             PausePageRun: See `EtchingForm.__init__`.
@@ -93,18 +91,24 @@ class WetEtchingForm(Form):
 
         st.divider()
 
+        # `solvents` is a backref without ORDER BY: sort by order of use.
         solvent_form = SolventListForm(
-            default_wet_etch.solvents if default_wet_etch else None,
+            sorted(default_wet_etch.solvents, key=lambda s: s.step_idx)
+            if default_wet_etch else None,
         )
 
         st.divider()
 
+        if default_wet_etch is None:
+            db_used_ultrasound = None
+        else:
+            # The DB stores a bool, the field shows "Yes" or "No".
+            db_used_ultrasound = (UsedUltrasoundField.Option.YES
+                                  if default_wet_etch.used_ultrasound
+                                  else UsedUltrasoundField.Option.NO)
         with st.container(horizontal=True):
             used_ultrasound_fld = UsedUltrasoundField(
-                form_default=None,
-                db_default=default_wet_etch.used_ultrasound  # TODO expects `'Yes'`/`'No'`
-                if default_wet_etch else None,
-            )
+                form_default=None, db_default=db_used_ultrasound)
             ultrasound_config_fld = UltrasoundConfigField(
                 form_default='',
                 db_default=default_wet_etch.ultrasound_config
@@ -208,9 +212,8 @@ class SolventListForm(Form):
         """Draw the subheader, the count and the solvent fields.
 
         Args:
-            solvents: Existing solvents to prefill from, or None. They
-                are passed to the fields as `EtchingSolvent` rows,
-                while the fields expect names (see DOC_NOTES.md).
+            solvents: Existing solvents to prefill from, in order of
+                use, or None.
         """
         st.subheader('Solvents')
         count_fld = SolventCountField(
@@ -222,17 +225,13 @@ class SolventListForm(Form):
             if count_fld.value:
                 for i in range(count_fld.value):
                     with st.container():
-                        # TODO `SolventListForm` passes `EtchingSolvent` rows as `db_default` to
-                        #   `SolventField`, whose `options.index(prefill)` expects a name: it
-                        #   would raise `ValueError`. Probably `solvents[i].label`. Also,
-                        #   `default_wet_etch.solvents` is not sorted by `step_idx`.
                         st.write(f'Solvent {i+1}')
                         # The index in the key keeps widget keys
                         # distinct between solvents.
                         fld = SolventField(
                             key=f'solvent_{i}',
                             form_default=None,
-                            db_default=solvents[i]
+                            db_default=solvents[i].label
                             if solvents and len(solvents) > i else None,
                         )
                     solvent_fld_list.append(fld)

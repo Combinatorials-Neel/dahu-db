@@ -9,11 +9,11 @@ from datetime import datetime
 from typing import Iterable
 from zoneinfo import ZoneInfo
 
-from dahu_2_config import NO_RECENT_BACKUP_WARNING_TIMEDELTA
+from dahu_db_config import NO_RECENT_BACKUP_WARNING_TIMEDELTA
 from logic.app_restoration import Snapshot
-from logic.constants import DAHU_2_TIMEZONE
+from logic.constants import DAHU_DB_TIMEZONE
 from logic.lab_modelization.base_classes import Event
-from logic.lab_modelization.db_models import dahu_2_models
+from logic.lab_modelization.db_models import dahu_db_models
 
 
 def get_problems() -> Iterable[Event]:
@@ -35,14 +35,14 @@ def get_problems() -> Iterable[Event]:
 
     # Checking in model tables:
 
-    for mod in dahu_2_models:
+    for mod in dahu_db_models:
         for event in mod.get_problems():
             yield event
 
     # Checking that last backup is relatively recent:
 
     # With timezone for difference between two tz-aware date-times:
-    paris_now = datetime.now(tz=ZoneInfo(DAHU_2_TIMEZONE))
+    paris_now = datetime.now(tz=ZoneInfo(DAHU_DB_TIMEZONE))
     last_snap = Snapshot.get_latest()
     if last_snap is None:
         last_backup_timedelta = 99999999999  # Infinite

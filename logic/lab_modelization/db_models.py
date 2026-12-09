@@ -34,7 +34,7 @@ The models, grouped by topic:
 A "subtype" is a separate table with a unique foreign key to the general
 row; an enum column on the general row says which subtype applies.
 
-`dahu_2_models`, at the bottom, collects every model of this module; it
+`dahu_db_models`, at the bottom, collects every model of this module; it
 is used by table creation, the integrity checks and the XLSX export. So
 new models must be defined in this file.
 
@@ -64,8 +64,8 @@ from plotly import express as px
 from plotly.graph_objs import Scatter, Figure
 from pyparsing import alphanums
 
-from components.heatmaps import make_heatmaps_from_hdf5
-from dahu_2_config import DOMAIN, PROBLEM_CHECK_INTERVAL, APP_VERSION
+from pages.components.heatmaps import make_heatmaps_from_hdf5
+from dahu_db_config import DOMAIN, PROBLEM_CHECK_INTERVAL, APP_VERSION
 from logic.constants import (ROOM_TEMPERATURE_CELSIUS, IdType,
                              USER_DATA_PATH, CookieKeys as Ck)
 from logic.lab_modelization.base_classes import _BaseModel, \
@@ -1070,7 +1070,7 @@ class FilmLayer(_BaseModel):
         (see `data_string()`). Imported here, not at the top of the
         module, to avoid a circular import.
         """
-        from components.forms.new_library.fields import (
+        from pages.components.forms.new_library.fields import (
             DepositTempField, ShadowMaskField,
             FilmLayerFunctionField, NominalStoichioField, NominalThicknessField,
         )
@@ -1152,7 +1152,7 @@ class MagnetronSputtering(_BaseModel):
 
         See `FilmLayer.title_db_value_input_fields`.
         """
-        from components.forms.new_library.fields import DepositDistanceField, \
+        from pages.components.forms.new_library.fields import DepositDistanceField, \
             DepositAngleField, DepositPowerField, DepositDurationField, \
             MagnetronGeneratorField, MagnetronModelField
         return [
@@ -1283,7 +1283,7 @@ class TriodeSputtering(_BaseModel):
 
         See `FilmLayer.title_db_value_input_fields`.
         """
-        from components.forms.new_library.fields import (
+        from pages.components.forms.new_library.fields import (
             HasActiveCoolingField, RotationSpeedField,
             FilamentCurrentStartField, FilamentCurrentEndField,
             AnodeCurrentField, AnodeVoltageField, CathodeCurrentField,
@@ -1632,8 +1632,9 @@ class FilmModification(_BaseModel):
                 themselves, to avoid an endless recursion).
         """
         # TODO Other bug: takes no `*args/**kwargs`, so `save_with_dependent(force_insert=True)`
-        #   (the edit pattern from CLAUDE.md) would raise `TypeError`. No edit page
-        #   for modifications exists yet.
+        #   (the edit pattern from CLAUDE.md) would raise `TypeError`.
+        #   `pages/edit_film_modif.py` doesn't use it: it updates this row
+        #   and replaces only its parts.
         # Only a new row (no id yet) makes room: re-saving an existing row
         # must not renumber its successors.
         if shift_subsequent_modifs and self.get_id() is None:
@@ -1849,7 +1850,7 @@ class Annealing(_BaseModel):
 
         See `FilmLayer.title_db_value_input_fields`.
         """
-        from components.forms.new_film_modif.fields import StartPressureField, \
+        from pages.components.forms.new_film_modif.fields import StartPressureField, \
             PumpingDurationField, FurnaceField
         return [
             ('Pressure', self.pressure, StartPressureField),
@@ -1977,7 +1978,7 @@ class AnnealingStep(_BaseModel):
         Returns:
             A Plotly line chart with one marker per step.
         """
-        from components.forms.new_film_modif.fields import (PhaseDurationField,
+        from pages.components.forms.new_film_modif.fields import (PhaseDurationField,
                                                             ReachedTempField)
         timestamps = []
         time_ui_unit = PhaseDurationField.ui_unit
@@ -2326,7 +2327,7 @@ class IonBeamEtching(_BaseModel):
         Only some columns are shown. See
         `FilmLayer.title_db_value_input_fields`.
         """
-        from components.forms.new_film_modif.fields import (
+        from pages.components.forms.new_film_modif.fields import (
             IonDurationField, FlowField, AngleField, RotationSpeedField,
             PowerField,
             StartPressureField,
@@ -2553,7 +2554,7 @@ class WetEtching(_BaseModel):
         (`**1.** *label* **2.** ...`), not a DB value. See
         `FilmLayer.title_db_value_input_fields`.
         """
-        from components.forms.new_film_modif.fields import (
+        from pages.components.forms.new_film_modif.fields import (
             HardBakeTempField, AcidEtchingDurationField, UsedUltrasoundField,
             UltrasoundConfigField, EtchingDepthSpeedField,
             EtchingLateralSpeedField, BaseField, AcidField, SolventField,
@@ -4172,7 +4173,7 @@ class AppLog(_BaseModel):
 # Don't move to another file because it looks for classes in the same file:
 @dataclass
 class ModelCollection:
-    """The list of all models of this module (see `dahu_2_models`).
+    """The list of all models of this module (see `dahu_db_models`).
 
     A dataclass: Python writes its `__init__` from the annotated
     attributes below.
@@ -4216,7 +4217,7 @@ class ModelCollection:
         )
 
     def __iter__(self):
-        """Iterate over the models, so `for m in dahu_2_models` works.
+        """Iterate over the models, so `for m in dahu_db_models` works.
 
         Returns:
             An iterator over `models`.
@@ -4225,4 +4226,4 @@ class ModelCollection:
 
 
 # Don't move to another file because it looks for classes in the same file:
-dahu_2_models = ModelCollection.from_current_module()
+dahu_db_models = ModelCollection.from_current_module()

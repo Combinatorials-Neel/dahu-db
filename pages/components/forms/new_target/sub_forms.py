@@ -21,15 +21,15 @@ from PIL import Image
 from PIL.ImageFile import ImageFile
 from streamlit_cropperjs import st_cropperjs
 
-from components.forms.base_classes import Form, PausePageRun
-from components.forms.new_target.fields import MadeAtField, \
+from pages.components.forms.base_classes import Form, PausePageRun
+from pages.components.forms.new_target.fields import MadeAtField, \
     MadeByField, \
     TargetLabelField, CommentField, PhotoUploadField, StoichiometryField, \
     VertexCountField, MillimeterEquivalenceField, PixelEquivalenceField, \
     PhotoDateField, CalibrationFactorField, CoordinateField, PatchCountField, \
     ShapeField, PreviousVersionField, HasCommentField, IsBasePatchField, \
     IsCorrectFigureField, HasCorrectOrientationField
-from components.pixel_helper import pixel_helper_button
+from pages.components.pixel_helper import pixel_helper_button
 from logic.constants import SessionKeys as Sk, NEW_TARGET, CookieKeys as Ck
 from logic.cookie_init import new_controller
 from logic.global_variables import sess

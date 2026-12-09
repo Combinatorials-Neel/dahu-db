@@ -1,7 +1,8 @@
 # `pages/components/forms/new_film_modif/`: form of the film modification page
 
 The form of `pages/new_film_modif.py`, which records a modification of a
-film: an annealing or an etching (ion beam, wet, or lift-off). The
+film: an annealing or an etching (ion beam, wet, or lift-off). The same
+form, prefilled, is used by `pages/edit_film_modif.py`. The
 information common to every modification is asked here; the rest comes
 from the sub-package of the chosen kind. It builds on
 `../base_classes.py`.
@@ -35,8 +36,10 @@ Each holds a single `sub_forms.py` and has its own `README.md`.
     subtype rows, which the page saves with `save_with_dependent()`.
   - `ModifBaseInfoForm`: type, date, author, position in the film's
     history and comment; `to_film_modif` builds the `FilmModification`
-    row. Its `_is_coherent` refuses a date earlier than the previous
-    modification's.
+    row. When editing, the type is only shown.
+    Its `_is_coherent` refuses a date outside the dates of the
+    neighbouring modifications (before the previous one, or after the
+    next one).
 - **`shared.py`**: sub-forms used by several etching forms.
   - `EtchingForm` (with `PatternForm`): the recipe and pattern, chosen by
     label among the files uploaded on the browse recipes and browse
@@ -69,8 +72,11 @@ more. As written, this affects the modifications of every film, not only
 this one; the `TODO POSSIBLE BUG` comment in `FilmModification.save`
 (`logic/lab_modelization/db_models.py`) describes the problem.
 
-No page edits a film modification yet: the `default_...` arguments of the
-forms are always None.
+**Editing**: `pages/edit_film_modif.py` passes the existing modification
+as the `default_...` argument of the forms (None on the "new" page). It
+deletes the old subtype rows and saves the new ones under the same
+`FilmModification` row, then renumbers the film's other modifications
+itself.
 
 ## Common tasks
 

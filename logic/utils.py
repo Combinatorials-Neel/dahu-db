@@ -13,7 +13,7 @@ import pandas as pd
 from peewee import IntegerField
 
 from logic.constants import SessionKeys as Sk, CookieKeys
-from logic.lab_modelization.db_models import (dahu_2_models, DeteriorationState,
+from logic.lab_modelization.db_models import (dahu_db_models, DeteriorationState,
                                               FilmModification, Film, Target)
 
 
@@ -210,7 +210,7 @@ def database_to_excel_file_bytes() -> bytes:
     data_type = dict[str, list[dict[str, Any]]]
     data: data_type = {
         model.__name__: list(model.select().dicts())
-        for model in dahu_2_models
+        for model in dahu_db_models
     }
     return dict_of_tables_to_xlsx_bytes(data)
 

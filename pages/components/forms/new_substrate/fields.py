@@ -9,7 +9,7 @@ from typing import Literal
 
 import streamlit as st
 
-from components.forms.base_classes import Field, FieldType as Ft, UnitField
+from pages.components.forms.base_classes import Field, FieldType as Ft, UnitField
 from logic.lab_modelization.db_models import Patch, Substrate
 from logic.units import ur
 

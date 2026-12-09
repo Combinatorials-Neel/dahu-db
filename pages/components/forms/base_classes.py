@@ -30,7 +30,7 @@ from typing import Any
 import streamlit as st
 from pint.registry import Unit
 
-from dahu_2_config import MAX_UPLOAD_SIZE_MB
+from dahu_db_config import MAX_UPLOAD_SIZE_MB
 from logic.constants import SessionKeys as Sk
 from logic.lab_modelization.db_models import UserUploadedFile
 from logic.units import from_db_unit, ur, to_db_magnitude

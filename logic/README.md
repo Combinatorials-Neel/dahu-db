@@ -3,7 +3,7 @@
 This folder holds the data model, unit conversions, backups and restores,
 integrity checks, the list of pages and the shared constants. The pages
 (`pages/*.py`) and the shared UI code (`pages/components/`) import it;
-`logic/` reads its settings from `dahu_2_config.py`. Two places import
+`logic/` reads its settings from `../dahu_db_config.py`. Two places import
 back from `pages/components/`: `table_columns.py`, and
 `_BaseModel.data_string` (inside the method, to avoid a circular import,
 i.e. two modules that each need the other to be loaded first).
@@ -55,7 +55,7 @@ you know what they do.
 - **`global_variables.py`**: `sess` (short name for `st.session_state`)
   and `ON_PRODUCTION`. **On import it raises an error unless the
   environment variable `dahu_db_production_mode` is `True` or `False`.**
-  `dahu_2_config.py` imports it to choose between its production and
+  `../dahu_db_config.py` imports it to choose between its production and
   development settings.
 - **`math_tools.py`**: small geometry helpers for the patches drawn on
   target photos, in pixel coordinates: `Point`, `VertexList`, `Disc`
@@ -126,5 +126,5 @@ you know what they do.
 
 ### Change how often backups run or how many are kept
 
-1. Edit `BACKUP_INTERVAL` and `BackupsToKeep` in `dahu_2_config.py`.
+1. Edit `BACKUP_INTERVAL` and `BackupsToKeep` in `../dahu_db_config.py`.
    Nothing in `logic/` needs to change.

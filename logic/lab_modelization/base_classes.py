@@ -18,8 +18,8 @@ from peewee import SqliteDatabase, IntegerField
 from playhouse.shortcuts import model_to_dict
 from playhouse.signals import Model
 
-from dahu_2_config import RESTIC_REPO_PATH
-from logic.constants import DB_PATH, DAHU_2_TIMEZONE
+from dahu_db_config import RESTIC_REPO_PATH
+from logic.constants import DB_PATH, DAHU_DB_TIMEZONE
 from logic.lab_modelization.db_enums import EventType, LogSeverity
 
 # The one database object shared by all models. A pragma is a SQLite
@@ -197,7 +197,7 @@ class _BaseModel(Model):
         Raises:
             RuntimeError: If `title_db_value_input_fields` is None.
         """
-        from components.forms.base_classes import UnitField
+        from pages.components.forms.base_classes import UnitField
         if self.title_db_value_input_fields is None:
             raise RuntimeError('self.title_db_value_input_fields is not set.')
         description_items = []
@@ -483,7 +483,7 @@ class Event:
         from logic.app_restoration import Snapshot
 
         # With timezone for difference between two tz-aware date-times:
-        paris_now = datetime.now(tz=ZoneInfo(DAHU_2_TIMEZONE))
+        paris_now = datetime.now(tz=ZoneInfo(DAHU_DB_TIMEZONE))
         lastest_snap = Snapshot.get_latest()
         last_backup_timedelta = paris_now - lastest_snap.time
         day_interval = last_backup_timedelta.days

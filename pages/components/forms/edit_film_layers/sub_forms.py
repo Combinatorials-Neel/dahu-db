@@ -7,9 +7,9 @@ it deletes the old ones with their parts and saves the new ones.
 
 import streamlit as st
 
-from components.forms.base_classes import Form
-from components.forms.new_library.fields import ConfirmOrderField
-from components.forms.new_library.sub_forms import TargetListForm, \
+from pages.components.forms.base_classes import Form
+from pages.components.forms.new_library.fields import ConfirmOrderField
+from pages.components.forms.new_library.sub_forms import TargetListForm, \
     LayerListForm
 from logic.lab_modelization.db_models import Film
 

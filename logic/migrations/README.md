@@ -4,7 +4,7 @@ This folder holds one-off scripts that are run by hand from a terminal,
 never by the app. A **migration** is a script that changes the structure
 of the database (its "schema": tables and columns) and moves the existing
 data into the new structure. The scripts use the data model of
-`logic/lab_modelization/` and the settings of `dahu_2_config.py`.
+`logic/lab_modelization/` and the settings of `../../dahu_db_config.py`.
 
 Run every script from the repo root, as a module, so that the project
 imports work: `python -m logic.migrations.<script name without .py>`.
@@ -13,9 +13,9 @@ imports work: `python -m logic.migrations.<script name without .py>`.
 
 - **`table_creation.py`**: creates an empty database for a fresh install.
   It creates the SQLite file at `DB_PATH`, then one table per model in
-  `dahu_2_models`.
+  `dahu_db_models`.
   **DANGER: it also deletes every snapshot in the Restic repository set in
-  `dahu_2_config.py` (`Snapshot.delete_all_snaps`). This cannot be undone.
+  `../../dahu_db_config.py` (`Snapshot.delete_all_snaps`). This cannot be undone.
   Never run it on an existing installation, and never in a dev setup that
   points at the production Restic repository.**
 
@@ -65,7 +65,7 @@ script)", has two complete, tested example scripts.
         6. `PRAGMA foreign_key_check`, and raise an error if it returns
            any row (a row pointing to a missing row).
      3. `PRAGMA foreign_keys=ON`.
-4. Test it on a dev copy of `user_data/dahu_2.db` (never on the production
+4. Test it on a dev copy of `../../user_data/dahu_db.db` (never on the production
    file), check the data with DataGrip (read only), then click through
    every page that shows this table.
 5. On production, after `git pull`, run the script **exactly once**, then

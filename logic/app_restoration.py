@@ -5,7 +5,7 @@ with `subprocess` (launching another program and reading its output).
 Each Restic snapshot is a copy of the whole `user_data/` folder, the DB
 file and the uploaded files together, so a restore brings back a
 consistent "app state". The repository (where snapshots are stored) and
-its password are set in `dahu_2_config.py`.
+its password are set in `dahu_db_config.py`.
 
 Every Restic failure writes a CRITICAL `AppLog` row.
 """
@@ -20,9 +20,9 @@ from typing import Self
 
 import streamlit as st
 
-from dahu_2_config import (RESTIC_PASSWORD, RESTIC_REPO_PATH,
-                           DAHU_2_CODE_BASE_PATH, BackupsToKeep,
-                           BACKUP_INTERVAL)
+from dahu_db_config import (RESTIC_PASSWORD, RESTIC_REPO_PATH,
+                            DAHU_DB_CODE_BASE_PATH, BackupsToKeep,
+                            BACKUP_INTERVAL)
 from logic.constants import USER_DATA_PATH
 from logic.lab_modelization.base_classes import Event, db
 from logic.lab_modelization.db_enums import EventType, LogSeverity
@@ -30,7 +30,7 @@ from logic.lab_modelization.db_models import AppLog, AppMetadata
 
 # Absolute path of `user_data/`, the folder that is backed up. Restic
 # stores absolute paths, so the relative `USER_DATA_PATH` is not enough.
-user_files_abs_path = Path(DAHU_2_CODE_BASE_PATH) / USER_DATA_PATH
+user_files_abs_path = Path(DAHU_DB_CODE_BASE_PATH) / USER_DATA_PATH
 
 
 @dataclass
@@ -298,7 +298,7 @@ def delete_excessive_snapshots():
     """Deletes the snapshots not kept by the `BackupsToKeep` policy.
 
     Keeps the last snapshot of each of the last N hours, days, weeks,
-    months and years (N set in `dahu_2_config.py`), then frees the space.
+    months and years (N set in `dahu_db_config.py`), then frees the space.
     Called after each backup. On failure, writes an `AppLog` row but does
     not raise.
     """

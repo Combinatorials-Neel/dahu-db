@@ -37,12 +37,12 @@ if ON_PRODUCTION:
 
     RESTIC_REPO_PATH = r'\\SRV-DATA2.neel.cnrs.fr\Partages\DAHU2\prod\backups\restic_snapshot_repo'  # noqa line too long.
     # Don't put "O:", because it's an alias accessible only after loging in.
-    # Put the real path of "O:", that you can se by entering the `net use`
+    # Put the real path of "O:", that you can see by entering the `net use`
     # command.
     # Path to the Restic repository (on the server where the backups
     # are stored).
 
-    DAHU_2_CODE_BASE_PATH = r'C:\Users\camille.rahi\Documents\dahu-2'
+    DAHU_DB_CODE_BASE_PATH = r'C:\Users\camille.rahi\Documents\dahu-db'
     # Path to the root of this Python project.
 
 else:
@@ -53,8 +53,8 @@ else:
     RESTIC_PASSWORD = 'no_password'
     RESTIC_REPO_PATH = (r'C:\Users\Camille.RAHI\Documents\Documents\Code'
                         r'\dev_restic_repo')
-    DAHU_2_CODE_BASE_PATH = (r'C:\Users\Camille.RAHI\Documents\Documents\Code'
-                             r'\dahu-2')
+    DAHU_DB_CODE_BASE_PATH = (r'C:\Users\Camille.RAHI\Documents\Documents\Code'
+                             r'\dahu-db')
 
 
 class BackupsToKeep(IntEnum):

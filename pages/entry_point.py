@@ -12,7 +12,7 @@ the web page instead of stopping the app; in dev it is raised again, so
 the full traceback appears.
 
 Raises:
-    RuntimeError: If `user_data/dahu_2.db` is missing or has no table.
+    RuntimeError: If `user_data/dahu_db.db` is missing or has no table.
 """
 from datetime import datetime
 

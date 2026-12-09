@@ -6,7 +6,7 @@ saving, deleting and checking logic. Almost every other part of the app
 imports it: the other `logic/` modules, the pages in `pages/` and the forms
 in `pages/components/forms/`. It uses `logic/constants.py`,
 `logic/units.py`, `logic/math_tools.py`, `logic/page_list.py` and
-`dahu_2_config.py`.
+`../../dahu_db_config.py`.
 
 A few words used below:
 
@@ -28,7 +28,7 @@ A few words used below:
 
 - **`base_classes.py`**: what every table shares. Open it to understand how
   saving a whole form result or deleting an object with its parts works.
-  - `db`: the one Peewee database object (SQLite file `user_data/dahu_2.db`,
+  - `db`: the one Peewee database object (SQLite file `../../user_data/dahu_db.db`,
     with foreign keys enforced).
   - `_BaseModel`: parent of every table. `save_with_dependent()` saves an
     object and its parts recursively; `delete_with_parts()` deletes them;
@@ -53,7 +53,7 @@ A few words used below:
   - `AppMetadata`: a **singleton** table (it only ever holds one row) with
     the backup and problem-check schedule and the app version.
   - `AppLog`: the event log shown on the logs page and the home page banner.
-  - `dahu_2_models`: the list of all models, collected automatically from
+  - `dahu_db_models`: the list of all models, collected automatically from
     this file. Table creation, the integrity checks and the Excel export use
     it.
 
@@ -81,7 +81,7 @@ A few words used below:
   production (see `logic/migrations/README.md`). Changing `db_models.py`
   alone makes the code disagree with the existing database file.
 - **New tables must be defined in `db_models.py`**, otherwise
-  `dahu_2_models` misses them: they would not be created, checked or
+  `dahu_db_models` misses them: they would not be created, checked or
   exported.
 - Saving or deleting rows of a model with `log_db_write = True` writes an
   `AppLog` row, which reads the browser cookies and so needs a running

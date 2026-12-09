@@ -4,7 +4,7 @@ Streamlit reads `.streamlit/config.toml` from the folder it is started in,
 which is one more reason to start the app from the repo root. The file sets
 the web server (port, upload size) and the look of the app. No Python code
 reads it; the app code only depends on two of its values, which are copied
-in `dahu_2_config.py`.
+in `../dahu_db_config.py`.
 
 ## Files
 
@@ -26,26 +26,26 @@ in `dahu_2_config.py`.
     `enableStaticServing = true`, so they may not load.
   - `[theme]` and `[theme.sidebar]`: colours, fonts and corner rounding.
 
-**Two settings are duplicated in `dahu_2_config.py`. Change both places
+**Two settings are duplicated in `../dahu_db_config.py`. Change both places
 together**, or links and limits will disagree:
 
 - the port, in `port` here and inside `DOMAIN` (both the production and
-  development blocks) in `dahu_2_config.py`;
+  development blocks) in `../dahu_db_config.py`;
 - the upload limit, in `maxUploadSize` here and `MAX_UPLOAD_SIZE_MB` in
-  `dahu_2_config.py`.
+  `../dahu_db_config.py`.
 
 ## Common tasks
 
 ### Change the port
 
 1. Edit `port` in `config.toml`.
-2. Edit the port at the end of both `DOMAIN` values in `dahu_2_config.py`.
+2. Edit the port at the end of both `DOMAIN` values in `../dahu_db_config.py`.
 3. Restart Streamlit.
 
 ### Change the maximum upload size
 
 1. Edit `maxUploadSize` in `config.toml` (in MB).
-2. Edit `MAX_UPLOAD_SIZE_MB` in `dahu_2_config.py` to the same value.
+2. Edit `MAX_UPLOAD_SIZE_MB` in `../dahu_db_config.py` to the same value.
 3. Restart Streamlit.
 
 ### Change a colour or font

@@ -10,14 +10,14 @@ saves.
 
 import streamlit as st
 
-from components.forms.base_classes import Form, PausePageRun
-from components.forms.new_film_modif.annealing.sub_forms import AnnealingForm
-from components.forms.new_film_modif.fields import MadeOnField, MadeAfterField, \
+from pages.components.forms.base_classes import Form, PausePageRun
+from pages.components.forms.new_film_modif.annealing.sub_forms import AnnealingForm
+from pages.components.forms.new_film_modif.fields import MadeOnField, MadeAfterField, \
     MadeByField, CommentField, ModifTypeField
-from components.forms.new_film_modif.ion_beam_etching.sub_forms import \
+from pages.components.forms.new_film_modif.ion_beam_etching.sub_forms import \
     IonEtchingForm
-from components.forms.new_film_modif.lift_off.sub_forms import LiftOffForm
-from components.forms.new_film_modif.wet_etching.sub_forms import WetEtchingForm
+from pages.components.forms.new_film_modif.lift_off.sub_forms import LiftOffForm
+from pages.components.forms.new_film_modif.wet_etching.sub_forms import WetEtchingForm
 from logic.constants import FILM_INIT_STATE, CookieKeys as Ck
 from logic.cookie_init import new_controller
 from logic.lab_modelization.db_enums import FilmModifType
@@ -29,20 +29,26 @@ class ModifBaseInfoForm(Form):
     """Type, date, author, position in the history and comment of a
     modification.
 
+    When editing (`default_modif` given), the type is only shown: it
+    cannot be changed.
+
     Attributes:
         modif_type: The chosen `FilmModifType`, or None.
         made_on: The date, or None.
-        modif_number: Position the new modification takes in the
-            film's history (0 = first), or None. Saving it shifts the
-            later modifications up by one (see `FilmModification.save`).
-        previous_modif: The modification before `default_modif` in the
-            DB, or None. It does not follow the "Previous film
-            modification" choice (see DOC_NOTES.md).
+        modif_number: Position the modification takes in the film's
+            history (0 = first), or None. When a new modification is
+            saved, the later ones shift up by one (see
+            `FilmModification.save`); `pages/edit_film_modif.py`
+            renumbers the others itself.
+        previous_modif: The film's modification just before this one
+            (not counting `default_modif` itself), or None.
+        next_modif: The film's modification just after this one (idem),
+            or None.
         made_by: The author's email address, or None.
         comment: The comment; `''` or None if empty.
     """
 
-    def __init__(self, default_modif: FilmModification|None):
+    def __init__(self, default_modif: FilmModification|None, film: Film):
         """Draw the common fields.
 
         Reads the "last email used" cookie (a small value the browser
@@ -51,12 +57,17 @@ class ModifBaseInfoForm(Form):
         Args:
             default_modif: Existing modification to prefill from (edit
                 pages), or None.
+            film: The modified film.
         """
-        modif_type_fld = ModifTypeField(
-            form_default=None,
-            db_default=None if default_modif is None
-                else default_modif.modif_type,
-        )
+        if default_modif is None:
+            modif_type_fld = ModifTypeField(form_default=None,
+                                            db_default=None)
+            modif_type = modif_type_fld.value
+        else:
+            modif_type_fld = None
+            modif_type = default_modif.modif_type
+            st.write(f'**Modification type:** {modif_type}')
+
         with st.container(horizontal=True):
             made_on_fld = MadeOnField(
                 form_default=None,
@@ -70,33 +81,43 @@ class ModifBaseInfoForm(Form):
                     if default_modif else None,
             )
 
-        previous_modif = default_modif.previous_modif if default_modif else None
+        # The film's other modifications, in order. `default_modif` is
+        # left out: it is the one being edited.
+        others = [m for m in film.ordered_modifs()
+                  if default_modif is None or m.id != default_modif.id]
 
-        # Rebuild the `MadeAfterField` option that designates the
-        # previous modification (see `MadeAfterField.get_options`).
-        if default_modif and default_modif.modif_number == 0:
-            made_after_db_default = FILM_INIT_STATE
-        elif default_modif:
-            made_after_db_default = (previous_modif.modif_number + 1,
-                                     previous_modif.modif_type)
-        else:
+        if default_modif is None:
             made_after_db_default = None
-
+        elif default_modif.modif_number == 0:
+            made_after_db_default = FILM_INIT_STATE
+        else:
+            # Same pair as in `MadeAfterField.get_options`: the position
+            # is the number of modifications before this one.
+            position = default_modif.modif_number
+            made_after_db_default = (position, others[position - 1].modif_type)
         made_after_fld = MadeAfterField(
             form_default=None,
             db_default=made_after_db_default,
+            edited_modif_id=default_modif.id if default_modif else None,
         )
 
         if made_after_fld.value is None:
             current_modif_number = None
         else:
             # This field returns a couple (see field select box options).
-            # Its first item is already the previous modification's
-            # number + 1 (0 for the initial state), i.e. the number the
-            # new modification takes.
-            made_after_idx, made_after_type = made_after_fld.value
-            previous_modif_number = made_after_idx - 1
-            current_modif_number = previous_modif_number + 1
+            # Its first item is the number of modifications before this
+            # one (0 for the initial state), i.e. the number it takes.
+            current_modif_number, _ = made_after_fld.value
+
+        # The neighbours in the history, to check the date against. A new
+        # modification takes the place of the one it pushes forward.
+        self.previous_modif = None
+        self.next_modif = None
+        if current_modif_number is not None:
+            if current_modif_number > 0:
+                self.previous_modif = others[current_modif_number - 1]
+            if current_modif_number < len(others):
+                self.next_modif = others[current_modif_number]
 
         comment_fld = CommentField(
             form_default='',
@@ -104,14 +125,9 @@ class ModifBaseInfoForm(Form):
                 else default_modif.comment,
         )
 
-        self.modif_type = modif_type_fld.value
+        self.modif_type = modif_type
         self.made_on = made_on_fld.value
         self.modif_number = current_modif_number
-        # TODO `ModifBaseInfoForm.previous_modif` comes from `default_modif`, not from
-        #   the "Previous film modification" choice. On the new-modification page
-        #   it is always None, so the check "date not earlier than the previous
-        #   modification" (`_is_coherent`, line 120) never runs.
-        self.previous_modif = previous_modif
         self.made_by = made_by_fld.value
         self.comment = comment_fld.value
 
@@ -122,20 +138,25 @@ class ModifBaseInfoForm(Form):
         )
 
     def _is_coherent(self) -> tuple[bool, str]:
-        """Refuse a date earlier than the previous modification's.
+        """Refuse a date outside the neighbouring modifications' dates.
 
-        Only checked when `previous_modif` is set, i.e. never on the
-        new-modification page (see DOC_NOTES.md). See
-        `Form._is_coherent`.
+        The date must be between those of `previous_modif` and
+        `next_modif` (equal dates are accepted, since two modifications
+        can be made the same day). See `Form._is_coherent`.
         """
-        if self.previous_modif:
-            if self.previous_modif.made_on > self.made_on:
-                return False, ("The date of this modification cannot be "
-                               "anterior to what has been selected as the "
-                               "previous modification.")
+        if self.made_on is None:
+            return True, ''
+        if self.previous_modif and self.previous_modif.made_on > self.made_on:
+            return False, (f"The date of this modification cannot be "
+                           f"before that of the previous modification "
+                           f"({self.previous_modif.made_on}).")
+        if self.next_modif and self.next_modif.made_on < self.made_on:
+            return False, (f"The date of this modification cannot be "
+                           f"after that of the next modification "
+                           f"({self.next_modif.made_on}).")
         return True, ''
 
-    def to_film_modif(self, film: Film):
+    def to_film_modif(self, film: Film, id_: int|None = None):
         """Build the unsaved `FilmModification` row.
 
         Doesn't check validity: `RootForm` calls it right away, so
@@ -143,11 +164,14 @@ class ModifBaseInfoForm(Form):
 
         Args:
             film: The modified film.
+            id_: Id of the modification being edited, so that saving
+                updates its row; None for a new modification.
 
         Returns:
             The modification, without its subtype rows.
         """
         modif = FilmModification(
+            id=id_,
             made_on=self.made_on,
             modif_number=self.modif_number,
             made_by_email=self.made_by,
@@ -184,9 +208,13 @@ class RootForm(Form):
                 therefore only drawn once everything is valid.
         """
         st.header(film.label)
-        st.header("Film Modification")
-        base_info_form = ModifBaseInfoForm(default_film_modif)
-        film_modif = base_info_form.to_film_modif(film)
+        if default_film_modif:
+            st.header("Edit Film Modification")
+        else:
+            st.header("Film Modification")
+        base_info_form = ModifBaseInfoForm(default_film_modif, film)
+        film_modif = base_info_form.to_film_modif(
+            film, id_=default_film_modif.id if default_film_modif else None)
 
         annealing_form, ion_etching_form = None, None
 

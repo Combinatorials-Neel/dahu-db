@@ -8,7 +8,7 @@ which `CHARAC_TYPES` (in `forms/new_charac/sub_forms.py`) lists.
 import streamlit as st
 from pandas import DataFrame
 
-from components.general import email_html, extensive_date_str, link_html
+from pages.components.general import email_html, extensive_date_str, link_html
 from logic.lab_modelization.db_models import Charac, Edx, FilmModification
 
 

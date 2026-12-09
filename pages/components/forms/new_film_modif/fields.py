@@ -23,7 +23,7 @@ from typing import Iterable
 
 import streamlit as st
 
-from components.forms.base_classes import Field, FieldType as Ft, UnitField
+from pages.components.forms.base_classes import Field, FieldType as Ft, UnitField
 from logic.constants import SessionKeys as Sk, FILM_INIT_STATE
 from logic.global_variables import sess
 from logic.lab_modelization.db_enums import FilmModifType, Furnace, \
@@ -34,10 +34,6 @@ from logic.lab_modelization.db_models import FilmModification, Patch, \
     Pattern, Recipe
 from logic.units import ur
 from logic.utils import is_valid_email_address, all_email_addresses
-
-# TODO `FurnaceField` (line 518), `PlasmaFormulaField` (line 696),
-#   `PlasmaProportionField` (line 718) and `ConstituentCountField`
-#   (line 855) ignore `prefill`, so an edit page would not prefill them.
 
 class MadeByField(Field):
     """Mandatory email address of the person who made the modification.
@@ -133,12 +129,29 @@ class MadeAfterField(Field):
 
     type = Ft.MANDATORY
 
+    def __init__(self, key: str|int = 'default_key', *, form_default,
+                 db_default=None, edited_modif_id: int|None = None):
+        """Store `edited_modif_id`, then draw the field.
+
+        Args:
+            key: See `Field.__init__`.
+            form_default: See `Field.__init__`.
+            db_default: See `Field.__init__`.
+            edited_modif_id: Id of the modification being edited, which
+                is left out of the options (it cannot come after
+                itself), or None on the "new" page.
+        """
+        # Set before `super().__init__`, which draws the widget.
+        self.edited_modif_id = edited_modif_id
+        super().__init__(key=key, form_default=form_default,
+                         db_default=db_default)
+
     def _streamlit_input(self, prefill, key: str):
         """Draw a select box of `get_options()`; `key` is not used.
 
         See `Field._streamlit_input`.
         """
-        options = self.get_options()
+        options = self.get_options(self.edited_modif_id)
         index = options.index(prefill) if prefill in options else None
         return st.selectbox(
             'Previous film modification (if any):',
@@ -151,19 +164,23 @@ class MadeAfterField(Field):
         return True, ''
 
     @staticmethod
-    def get_options() -> list[str]:  # TODO Wring return annotation?
-        """List the positions the new modification can take.
+    def get_options(edited_modif_id: int|None = None) -> list[str]:  # TODO Wring return annotation?
+        """List the positions the modification can take.
 
         Reads the film from `st.session_state[SessionKeys.CURRENT_FILM]`
         (the session state is a dictionary Streamlit keeps for each
         browser tab across reruns), which the page sets before drawing
         the form. Queries the DB for the film's modifications.
 
+        Args:
+            edited_modif_id: Id of a modification to leave out (the one
+                being edited), or None.
+
         Returns:
-            `FILM_INIT_STATE`, then one `(modif_number + 1, modif_type)`
-            pair per existing modification, in `modif_number` order.
-            (The return annotation says `list[str]`, but the items are
-            pairs.)
+            `FILM_INIT_STATE`, then one `(position + 1, modif_type)`
+            pair per other modification, in order, where `position` is
+            its index among them. (The return annotation says
+            `list[str]`, but the items are pairs.)
         """
         film = sess[Sk.CURRENT_FILM]
         film_modifs = (FilmModification.select()
@@ -180,8 +197,9 @@ class MadeAfterField(Field):
             return fm.modif_number
         film_modifs: Iterable[FilmModification] = sorted(list(film_modifs),
                                                          key=get_modif_count)
-        options = [(modif.modif_number + 1, modif.modif_type)
-                   for modif in film_modifs]
+        film_modifs = [m for m in film_modifs if m.id != edited_modif_id]
+        options = [(i + 1, modif.modif_type)
+                   for i, modif in enumerate(film_modifs)]
         options = [FILM_INIT_STATE] + options
         return options
 
@@ -527,14 +545,14 @@ class FurnaceField(Field):
     type = Ft.ADVISED
 
     def _streamlit_input(self, prefill, key: str):
-        """Draw a select box of the `Furnace` values, starting empty.
+        """Draw a select box of the `Furnace` values.
 
-        `prefill` and `key` are not used (see DOC_NOTES.md). See
-        `Field._streamlit_input`.
+        Starts empty unless `prefill` is a `Furnace` value; `key` is not
+        used. See `Field._streamlit_input`.
         """
         options = [f.value for f in Furnace]
-        return st.selectbox('Furnace', options, index=None,
-                            )
+        index = options.index(prefill) if prefill in options else None
+        return st.selectbox('Furnace', options, index=index)
 
     def _validate(self, input_) -> tuple[bool, str]:
         """Refuse an empty choice. See `Field._validate`."""
@@ -705,13 +723,12 @@ class PlasmaFormulaField(Field):
     type = Ft.MANDATORY
 
     def _streamlit_input(self, prefill, key: str):
-        """Draw a text input that starts at `'Ar'`.
+        """Draw a text input that starts at `prefill`, else at `'Ar'`.
 
-        `prefill` is not used (see DOC_NOTES.md). See
-        `Field._streamlit_input`.
+        See `Field._streamlit_input`.
         """
-        return st.text_input('Formula',
-                             key=key, value=ChemicalElement.ARGON)
+        return st.text_input('Formula', key=key,
+                             value=prefill or ChemicalElement.ARGON)
 
     def _validate(self, input_) -> tuple[bool, str]:
         """Check the formula syntax. See `Field._validate`."""
@@ -729,26 +746,19 @@ class PlasmaProportionField(Field):
     type = Ft.MANDATORY
 
     def _streamlit_input(self, prefill, key: str):
-        """Draw a number input (>= 0) that starts at 1.
+        """Draw a number input (>= 0) that starts at `prefill`, else 1.
 
-        `prefill` is not used (see DOC_NOTES.md). See
-        `Field._streamlit_input`.
+        See `Field._streamlit_input`.
         """
         return st.number_input(
-            'Proportion (will be normalized)', min_value=0., value=1.,
-            key=key)
+            'Proportion (will be normalized)', min_value=0.,
+            value=1. if prefill is None else prefill, key=key)
 
     def _validate(self, input_) -> tuple[bool, str]:
         """Refuse 0. See `Field._validate`."""
         if input_ <= 0:
             return False, 'Proportion must be strictly positive.'
         return True, ''
-
-# TODO `BaseField`,
-#   `AcidField` and `SolventField` (line 801) accept typed names, but
-#   prefilling with a name that is not a suggestion makes `options.index`
-#   raise `ValueError`. Also, `wet_etching/sub_forms.py:152` passes an
-#   `EtchingSolvent` object (not its `label`) as `SolventField` default.
 
 class BaseField(Field):
     """Optional base used in a wet etching (`WetEtching.base`).
@@ -762,13 +772,15 @@ class BaseField(Field):
     def _streamlit_input(self, prefill, key: str):
         """Draw a select box that accepts new entries.
 
-        `prefill` must be one of the suggestions (see DOC_NOTES.md).
-        See `Field._streamlit_input`.
+        A `prefill` that is not a suggestion (a name typed earlier) is
+        added to the list. See `Field._streamlit_input`.
         """
         options = list(EtchingBaseSuggestion)
-        if prefill is None:
+        if not prefill:
             index = None
         else:
+            if prefill not in options:
+                options.append(prefill)
             index = options.index(prefill)
         return st.selectbox('Base', options=options, index=index, key=key,
                             accept_new_options=True)
@@ -790,13 +802,15 @@ class AcidField(Field):
     def _streamlit_input(self, prefill, key: str):
         """Draw a select box that accepts new entries.
 
-        `prefill` must be one of the suggestions (see DOC_NOTES.md).
-        See `Field._streamlit_input`.
+        A `prefill` that is not a suggestion (a name typed earlier) is
+        added to the list. See `Field._streamlit_input`.
         """
         options = list(EtchingAcidSuggestion)
-        if prefill is None:
+        if not prefill:
             index = None
         else:
+            if prefill not in options:
+                options.append(prefill)
             index = options.index(prefill)
         return st.selectbox('Acid', options=options, index=index, key=key,
                             accept_new_options=True)
@@ -821,13 +835,16 @@ class SolventField(Field):
         """Draw a select box without label that accepts new entries.
 
         The label is hidden because `SolventListForm` writes
-        "Solvent i" above it. `prefill` must be one of the suggestions
-        (see DOC_NOTES.md). See `Field._streamlit_input`.
+        "Solvent i" above it. A `prefill` that is not a suggestion (a
+        name typed earlier) is added to the list. See
+        `Field._streamlit_input`.
         """
         options = list(EtchingSolventSuggestion)
-        if prefill is None:
+        if not prefill:
             index = None
         else:
+            if prefill not in options:
+                options.append(prefill)
             index = options.index(prefill)
         return st.selectbox(
             'Solvent', options=options, index=index, key=key,
@@ -871,13 +888,12 @@ class ConstituentCountField(Field):
     type = Ft.MANDATORY
 
     def _streamlit_input(self, prefill, key: str):
-        """Draw an integer input (>= 1) that starts at 1.
+        """Draw an integer input (>= 1) that starts at `prefill`, else 1.
 
-        `prefill` and `key` are not used (see DOC_NOTES.md). See
-        `Field._streamlit_input`.
+        `key` is not used. See `Field._streamlit_input`.
         """
-        return st.number_input('Number of constituents', value=1,
-                               step=1, min_value=1)
+        return st.number_input('Number of constituents',
+                               value=prefill or 1, step=1, min_value=1)
 
     def _validate(self, input_) -> tuple[bool, str]:
         """Refuse fewer than 1 constituent. See `Field._validate`."""

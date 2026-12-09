@@ -13,8 +13,8 @@ from typing import Iterable
 
 import streamlit as st
 
-from components.browsing import file_row
-from components.general import init_page, show_html_link
+from pages.components.browsing import file_row
+from pages.components.general import init_page, show_html_link
 from logic.constants import IdType
 from logic.lab_modelization.db_models import (
     Pattern, UserUploadedFile, Recipe, Etching)
@@ -24,7 +24,7 @@ init_page(pages.browse_patterns, show_home_btn=False)
 
 def body():
     """Draw the sidebar, the "Add a new pattern" link and the files."""
-    from components.browsing import browser_side_bar
+    from pages.components.browsing import browser_side_bar
     browser_side_bar(None, pages.browse_patterns)
 
     st.set_page_config(layout="wide")

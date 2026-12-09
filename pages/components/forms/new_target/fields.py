@@ -13,7 +13,7 @@ from enum import StrEnum
 
 import streamlit as st
 
-from components.forms.base_classes import Field, FieldType as Ft, UnitField
+from pages.components.forms.base_classes import Field, FieldType as Ft, UnitField
 from logic.constants import NEW_TARGET
 from logic.lab_modelization.db_enums import ShapeType
 from logic.lab_modelization.db_models import Target, Patch

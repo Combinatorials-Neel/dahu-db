@@ -14,7 +14,7 @@ import pandas as pd
 import streamlit as st
 from streamlit_dynamic_filters import DynamicFilters
 
-from dahu_2_config import SHOW_PROBLEM_BANNER
+from dahu_db_config import SHOW_PROBLEM_BANNER
 from logic.constants import SessionKeys as Sk, IdType, CookieKeys
 from logic.lab_modelization.db_models import Library, Film, AppLog
 from logic.page_list import pages
@@ -34,9 +34,9 @@ def body():
     """
     # Why these imports are inside the function, unlike in the other
     # browsing pages, is not known (see DOC_NOTES.md).
-    from components.browsing import browser_side_bar, INSPECT_BUTTON_KEY, \
+    from pages.components.browsing import browser_side_bar, INSPECT_BUTTON_KEY, \
         on_inspect_click, filtered_ids
-    from components.general import init_page, switch_page_bttn, icon
+    from pages.components.general import init_page, switch_page_bttn, icon
     from logic.global_variables import sess
     from logic.cookie_init import new_controller
 
@@ -130,7 +130,7 @@ def problem_banner():
     Draws nothing when there are none. Otherwise shows the two counts
     (only logs flagged `notify`) and a button to the logs page.
     """
-    from components.general import switch_page_bttn
+    from pages.components.general import switch_page_bttn
 
     warning_count = AppLog.unread_warning_notif_count()
     critical_count = AppLog.unsolved_critical_notif_count()

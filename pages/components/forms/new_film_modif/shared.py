@@ -9,9 +9,9 @@ etching form uses it, for the plasma.
 
 import streamlit as st
 
-from components.forms.base_classes import Form, \
+from pages.components.forms.base_classes import Form, \
     PausePageRun
-from components.forms.new_film_modif.fields import ConstituentCountField, \
+from pages.components.forms.new_film_modif.fields import ConstituentCountField, \
     PlasmaFormulaField, PlasmaProportionField, \
     HasPatternField, SelectPatternLabelField, SelectRecipeLabelField
 from logic.lab_modelization.db_models import Pattern, IonBeamEtching, \
@@ -51,9 +51,8 @@ class EtchingForm(Form):
                  f"*{pages.browse_recipes.title}*).**")
         recipe_label_fld = SelectRecipeLabelField(
             form_default=None,
-            # A `Recipe` object, while the field expects a label (see
-            # DOC_NOTES.md).
-            db_default=default_etch.recipe if default_etch else None,  # TODO missing `.label`?
+            db_default=default_etch.recipe.label
+                if default_etch and default_etch.recipe else None,
         )
 
         st.subheader("Pattern")
@@ -132,12 +131,15 @@ class PatternForm(Form):
         Raises:
             PausePageRun: While "Has a pattern" is not answered.
         """
+        if default_etch is None:
+            db_has_pattern = None
+        else:
+            # The DB stores a bool, the field shows "Yes" or "No".
+            db_has_pattern = (HasPatternField.Option.YES
+                              if default_etch.has_a_pattern
+                              else HasPatternField.Option.NO)
         has_pattern_fld = HasPatternField(
-            form_default=None,
-            # TODO A bool, while the field expects 'Yes' or 'No'.
-            db_default=default_etch.has_a_pattern
-                if default_etch else None,
-        )
+            form_default=None, db_default=db_has_pattern)
         if not has_pattern_fld.is_filled:
             raise PausePageRun
 

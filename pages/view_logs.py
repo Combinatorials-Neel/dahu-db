@@ -14,7 +14,7 @@ from datetime import datetime
 
 import streamlit as st
 
-from components.general import init_page, compact_datetime_str, icon, \
+from pages.components.general import init_page, compact_datetime_str, icon, \
     colored
 from logic.constants import SessionKeys as Sk, LOG_PAGE_LENGTH
 from logic.global_variables import sess
@@ -35,7 +35,7 @@ def body():
     """Draw the page: CSV download, filters, page selector and logs."""
     st.header("Internal Logs")
 
-    file_name = f'dahu_2_logs_{compact_datetime_str(datetime.now())}.csv'
+    file_name = f'dahu_db_logs_{compact_datetime_str(datetime.now())}.csv'
     st.download_button('Download all as CSV', data=AppLog.all_rows_to_csv(),
                        file_name=file_name, icon=':material/download:')
 

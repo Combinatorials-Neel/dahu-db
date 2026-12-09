@@ -6,7 +6,7 @@ explained the first time they appear, and all of them are collected in the
 [Glossary](#9-glossary) at the end.
 
 **The most important rule: `user_data/` holds all the data of the app**
-(the database file `user_data/dahu_2.db` and every uploaded file). Never
+(the database file `user_data/dahu_db.db` and every uploaded file). Never
 delete, overwrite or edit it without making a copy first, and never point
 a development copy of the app at the production files.
 
@@ -46,14 +46,11 @@ objects in an SQLite database, a database kept in one ordinary file).
 
 It runs on one desktop PC in a room of the lab, on the lab's internal
 network, and users reach it at the address set in `DOMAIN` in
-[`dahu_2_config.py`](dahu_2_config.py). Every hour or so it backs up
+[`dahu_db_config.py`](dahu_db_config.py). Every hour or so it backs up
 `user_data/` to a repository on a remote server with
 [Restic](https://restic.net), a backup program (see
 [section 6](#6-backups-restore-and-integrity-checks)).
 
-The app used to be called "Dahu 2". Write "Dahu DB" in prose; the code
-still says `dahu_2` (`dahu_2.db`, `dahu_2_config.py`...), and renaming
-those would break existing installations.
 
 ## 2. Repository layout
 
@@ -78,10 +75,10 @@ The repository root (the top folder of the project) contains:
   by `.streamlit/config.toml`.
 - [`dev_tools/`](dev_tools/README.md): tools for developers, not part of
   the app (`check_docs.py`).
-- `dahu_2_config.py`: settings you edit by hand: domain, Restic
+- `dahu_db_config.py`: settings you edit by hand: domain, Restic
   repository and password, paths, backup and check intervals,
   `APP_VERSION`.
-- `user_data/`: **the data**, `dahu_2.db` and every uploaded file. Not in
+- `user_data/`: **the data**, `dahu_db.db` and every uploaded file. Not in
   git.
 - `.gitignore`: files git must not track (`user_data/`, `.venv/`,
   `.idea/`...).
@@ -122,8 +119,8 @@ database and of the Restic repository.
    copy of Python with its own libraries, in the `.venv` folder):
 
    ```powershell
-   git clone https://github.com/camillerahi57/dahu-2.git
-   cd dahu-2
+   git clone https://github.com/camillerahi57/dahu-db.git
+   cd dahu-db
    py -3.14 -m venv .venv
    .venv\Scripts\activate
    pip install -r requirements.txt
@@ -135,7 +132,7 @@ database and of the Restic repository.
    the error messages one by one. If PowerShell refuses to run
    `activate`, see [Common mistakes](#8-common-mistakes).
 2. **Get a dev copy of the data.** Copy the production `user_data/`
-   folder (or at least `user_data/dahu_2.db`) into your clone's
+   folder (or at least `user_data/dahu_db.db`) into your clone's
    `user_data/` folder. Never copy it back to production.
 3. **Get a dev copy of the Restic repository.** Copy the whole production
    repository folder (the production `RESTIC_REPO_PATH`) to a folder of
@@ -144,9 +141,9 @@ database and of the Restic repository.
    backups. Copy it while the production app is not backing up (backups
    start at most once an hour, see
    [section 6](#6-backups-restore-and-integrity-checks)).
-4. **Edit the development block of `dahu_2_config.py`** (the `else:`
+4. **Edit the development block of `dahu_db_config.py`** (the `else:`
    branch): `RESTIC_REPO_PATH` = your copy of the repository,
-   `RESTIC_PASSWORD` = its password, `DAHU_2_CODE_BASE_PATH` = the absolute
+   `RESTIC_PASSWORD` = its password, `DAHU_DB_CODE_BASE_PATH` = the absolute
    path of your clone. The block currently holds the paths of the last
    developer's machine.
 5. **Set the environment variables** (see below), with
@@ -162,7 +159,7 @@ program it starts. The app reads two of them, both required:
 - **`dahu_db_production_mode`**: `True` on the production PC, `False`
   everywhere else. Any other value, or a missing variable, stops the app
   at start-up. It selects the production or development block of
-  `dahu_2_config.py` (`ON_PRODUCTION` in `logic/global_variables.py`).
+  `dahu_db_config.py` (`ON_PRODUCTION` in `logic/global_variables.py`).
   The migration scripts need it too.
 - **`dahu_admin_password`**: the password asked by the admin page before
   restoring a backup. It is not stored in the repository; ask the person
@@ -193,7 +190,7 @@ The app answers at <http://localhost> (port 80, set in
 Why this exact command:
 
 - **`python -m streamlit`, not `streamlit`.** The code imports modules
-  from two folders: the repository root (`logic`, `dahu_2_config`) and
+  from two folders: the repository root (`logic`, `dahu_db_config`) and
   `pages/` (`components`). Python only finds modules in the folders of its
   "import path" (`sys.path`). Streamlit adds the folder of the main script
   (`pages/`), and `python -m` adds the current folder (the root). The bare
@@ -230,10 +227,10 @@ follow [Release a new version](#release-a-new-version) instead.
    It asks for a password twice. The original setup used the dummy
    password `no_password`. **If you lose the password, the backups cannot
    be read.**
-4. Fill in the production block of `dahu_2_config.py`: `DOMAIN` (the host
+4. Fill in the production block of `dahu_db_config.py`: `DOMAIN` (the host
    name and port users type, also the beginning of every link the app
    builds), `RESTIC_REPO_PATH`, `RESTIC_PASSWORD` and
-   `DAHU_2_CODE_BASE_PATH` (absolute path of the clone on this PC).
+   `DAHU_DB_CODE_BASE_PATH` (absolute path of the clone on this PC).
 5. Create the `user_data` folder at the repository root, then create the
    tables:
 
@@ -242,7 +239,7 @@ follow [Release a new version](#release-a-new-version) instead.
    ```
 
    **This script also deletes every snapshot of the Restic repository set
-   in `dahu_2_config.py`.** Run it only on a fresh install with a new
+   in `dahu_db_config.py`.** Run it only on a fresh install with a new
    repository, never on an existing installation. See
    [`logic/migrations/README.md`](logic/migrations/README.md).
 6. [Run the app](#run-the-app) and open it from another computer of the
@@ -266,7 +263,7 @@ flowchart TD
         units["units.py<br/>UI units to SI"]
         backup["app_restoration.py, db_integrity.py<br/>backups and checks"]
     end
-    models --> db[("user_data/dahu_2.db<br/>SQLite database")]
+    models --> db[("user_data/dahu_db.db<br/>SQLite database")]
     models --> files[("user_data/<br/>uploaded files")]
     backup -->|"restic backup / restore"| restic
     restic[("Restic repository<br/>on the remote server")]
@@ -275,7 +272,7 @@ flowchart TD
 ```
 
 Pages also use `logic/` directly (to load objects, save them, find other
-pages). Settings come from `dahu_2_config.py` and the environment
+pages). Settings come from `dahu_db_config.py` and the environment
 variables.
 
 **What happens when someone opens a page:**
@@ -363,7 +360,7 @@ in short:
   single row with the backup and problem-check schedule and the version of
   the app that last saved it.
 - **Every model must be defined in `db_models.py`.** The list
-  `dahu_2_models` at the bottom of that file collects them automatically
+  `dahu_db_models` at the bottom of that file collects them automatically
   for table creation, the integrity checks and the Excel export.
 
 ### Lab concepts
@@ -431,7 +428,7 @@ Everything else stays in the uploaded files.
 
 The code is in [`logic/app_restoration.py`](logic/app_restoration.py) and
 [`logic/db_integrity.py`](logic/db_integrity.py); the settings are in
-[`dahu_2_config.py`](dahu_2_config.py).
+[`dahu_db_config.py`](dahu_db_config.py).
 
 ### Automatic backups
 
@@ -449,7 +446,7 @@ The code is in [`logic/app_restoration.py`](logic/app_restoration.py) and
   "dumped" first.
 - After each backup the app forgets the snapshots it no longer needs and
   frees their space (`restic forget --keep-hourly ... --prune`). The policy
-  is `BackupsToKeep` in `dahu_2_config.py`: the latest snapshot of each of
+  is `BackupsToKeep` in `dahu_db_config.py`: the latest snapshot of each of
   the last 8 hours, 7 days, 6 weeks, 5 months and 1 year, so at most 27
   snapshots.
 - Every Restic failure writes a critical `AppLog` row, shown on the logs
@@ -474,7 +471,7 @@ Limits:
   migration) may fail or give a database the current code cannot read.
   Restoring across schema changes is not supported.
 - Snapshots record the absolute path of `user_data/`, and the restore
-  looks for the path built from `DAHU_2_CODE_BASE_PATH`. If the code
+  looks for the path built from `DAHU_DB_CODE_BASE_PATH`. If the code
   folder has moved since the snapshot was taken, the restore fails with
   "path ... not found". This is also why a dev app can only restore the
   snapshots it took itself, not those copied from production.
@@ -489,11 +486,11 @@ $env:RESTIC_PASSWORD = "no_password"   # the repository's password
 $repo = "O:\path\to\repo"
 restic snapshots --repo $repo          # pick a snapshot id
 restic ls <id> --repo $repo            # find the path of user_data
-restic restore <id>:/C/path/to/dahu-2/user_data --target D:\old --repo $repo
+restic restore <id>:/C/path/to/dahu-db/user_data --target D:\old --repo $repo
 ```
 
 Inside a snapshot, Restic writes a Windows path such as
-`C:\path\to\dahu-2\user_data` as `/C/path/to/dahu-2/user_data`. Copy it
+`C:\path\to\dahu-db\user_data` as `/C/path/to/dahu-db/user_data`. Copy it
 from the output of `restic ls`: it must match exactly. Restoring only the
 `user_data` subfolder like this avoids the access errors Windows raises
 when Restic recreates the parent folders (such as `C:\Users`).
@@ -537,7 +534,7 @@ the database (its **schema**) and moves the existing data into it.
    the two cases below. Write it in raw SQL (`db.execute_sql`), not with
    Peewee objects and `save()`: many models write an `AppLog` row on
    every save, which needs a running Streamlit page.
-4. **Test it on a throwaway copy.** Copy your dev `dahu_2.db`, run
+4. **Test it on a throwaway copy.** Copy your dev `dahu_db.db`, run
    `python -m logic.migrations.<script>` from the repo root, check that it
    prints `Migration complete`, look at the data in DataGrip (read only),
    then run the app and click through every page that shows this table.
@@ -743,7 +740,7 @@ that display existing values.
 
 On your dev machine:
 
-1. Bump `APP_VERSION` (an integer) in `dahu_2_config.py`. Each save of
+1. Bump `APP_VERSION` (an integer) in `dahu_db_config.py`. Each save of
    the `AppMetadata` row records it, so one can tell which version last
    wrote a database.
 2. If you installed a new library: `pip freeze > requirements.txt`.
@@ -805,16 +802,16 @@ On the production PC (through Remote Desktop):
   installation.** It deletes every Restic snapshot.
 - **Pointing a dev app at production files**: the production
   `user_data/`, or the production Restic repository in the development
-  block of `dahu_2_config.py`.
+  block of `dahu_db_config.py`.
 - **Starting the app with `streamlit run` or from another folder**:
   `No module named 'logic'`, or the database is not found.
 - **Changing a `CookieKeys` value or a page's `url_path`.** Browsers lose
   their saved filters, or saved links break.
 - **Changing the port or the upload limit in one place only.** Both are
-  set in `.streamlit/config.toml` and in `dahu_2_config.py` (see
+  set in `.streamlit/config.toml` and in `dahu_db_config.py` (see
   [`.streamlit/README.md`](.streamlit/README.md)).
 - **Moving the code folder on the production PC** without updating
-  `DAHU_2_CODE_BASE_PATH`: backups and restores use that path, and
+  `DAHU_DB_CODE_BASE_PATH`: backups and restores use that path, and
   snapshots taken from the old path can no longer be restored from the
   admin page.
 - **Editing the data with DataGrip.** Use it to read only.
@@ -848,7 +845,7 @@ Software-engineering terms used in this README and in the folder READMEs.
   the code; push sends commits to GitHub, pull fetches them, clone
   downloads the repository the first time.
 - **Cookie**: a small text the browser keeps for a website between visits.
-- **Database**: here, the SQLite file `user_data/dahu_2.db`, holding the
+- **Database**: here, the SQLite file `user_data/dahu_db.db`, holding the
   metadata (everything except the uploaded files).
 - **Dataclass**: a class whose `__init__` Python writes from its annotated
   attributes.

@@ -2,18 +2,17 @@
 
 `IonEtchingForm` is used by `RootForm` in `new_film_modif/sub_forms.py`.
 Its `default_beam_etch` argument prefills the form from an existing
-etching; no page passes one yet, since there is no page to edit a film
-modification.
+etching (`pages/edit_film_modif.py`).
 """
 
 import streamlit as st
 
-from components.forms.base_classes import Form, PausePageRun
-from components.forms.new_film_modif.fields import (
+from pages.components.forms.base_classes import Form, PausePageRun
+from pages.components.forms.new_film_modif.fields import (
     IonDurationField, FlowField, AngleField, RotationSpeedField, PowerField,
     StartPressureField, TargetPressureField, PreEtchDurationField,
     DcGridCurrentField, IbeMachineField)
-from components.forms.new_film_modif.shared import ConstituentListForm, \
+from pages.components.forms.new_film_modif.shared import ConstituentListForm, \
     EtchingForm
 from logic.lab_modelization.db_enums import IbeMachine
 from logic.lab_modelization.db_models import IonBeamEtching, \

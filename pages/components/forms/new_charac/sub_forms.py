@@ -23,12 +23,12 @@ from typing import Any, BinaryIO, Callable
 
 import streamlit as st
 
-from components.charac_info import (
+from pages.components.charac_info import (
     edx_charac_info, edx_info, modif_label, file_size_str)
-from components.forms.base_classes import Form, PausePageRun
-from components.forms.new_charac.fields import (
+from pages.components.forms.base_classes import Form, PausePageRun
+from pages.components.forms.new_charac.fields import (
     CharacTypeField, LastModifField, CharacFileField, AS_DEPOSITED)
-from components.forms.new_film_modif.fields import (
+from pages.components.forms.new_film_modif.fields import (
     MadeOnField, MadeByField, CommentField)
 from logic.constants import CookieKeys as Ck, SessionKeys as Sk
 from logic.cookie_init import new_controller

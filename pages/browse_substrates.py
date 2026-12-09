@@ -9,9 +9,9 @@ import pandas as pd
 import streamlit as st
 from streamlit_dynamic_filters import DynamicFilters
 
-from components.browsing import browser_side_bar, INSPECT_BUTTON_KEY, \
+from pages.components.browsing import browser_side_bar, INSPECT_BUTTON_KEY, \
     on_inspect_click, filtered_ids
-from components.general import init_page, switch_page_bttn, icon
+from pages.components.general import init_page, switch_page_bttn, icon
 from logic.constants import CookieKeys, IdType, SessionKeys as Sk
 from logic.cookie_init import new_controller
 from logic.global_variables import sess

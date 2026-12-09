@@ -6,7 +6,7 @@ import streamlit as st
 from streamlit.navigation.page import StreamlitPage
 from streamlit_dynamic_filters import DynamicFilters
 
-from components.general import show_html_link
+from pages.components.general import show_html_link
 from logic.constants import SessionKeys as Sk
 from logic.lab_modelization.db_models import UserUploadedFile, Pattern
 
@@ -114,7 +114,7 @@ def file_row(file: UserUploadedFile):
     #   stores the patterns page as `Sk.CURRENT_PATH`. On the patterns page
     #   itself, the rows would be drawn twice with the same widget keys, which
     #   Streamlit rejects. Not checked by running the app.
-    from browse_patterns import (
+    from pages.browse_patterns import (
         show_pattern, show_rename_dialog, show_delete_dialog)
     with st.container(
             border=True, horizontal=True, vertical_alignment='center',

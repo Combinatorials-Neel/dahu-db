@@ -24,16 +24,16 @@ from datetime import datetime, timedelta
 import streamlit as st
 from pandas import DataFrame
 
-from components.browsing import INSPECT_BUTTON_KEY
-from components.charac_info import charac_general_info, file_size_str
-from components.forms.new_charac.sub_forms import CHARAC_TYPES
-from components.forms.new_library.fields import DepositTempField
-from components.general import (
+from pages.components.browsing import INSPECT_BUTTON_KEY
+from pages.components.charac_info import charac_general_info, file_size_str
+from pages.components.forms.new_charac.sub_forms import CHARAC_TYPES
+from pages.components.forms.new_library.fields import DepositTempField
+from pages.components.general import (
     init_page, current_params, switch_page_bttn,
     switch_to_submit_successful, link_html, email_html, icon,
 )
-from components.inspection import inspect_page_header, show_film_layer
-from components.library_files import file_list_container
+from pages.components.inspection import inspect_page_header, show_film_layer
+from pages.components.library_files import file_list_container
 from logic.constants import SessionKeys as Sk, IdType
 from logic.global_variables import sess
 from logic.lab_modelization.base_classes import db
@@ -490,10 +490,11 @@ def add_charac_dialog():
 
 @st.dialog('Modification Process')
 def film_modif_info(modif_: FilmModification):
-    """Show a film modification's details, with a Delete button.
+    """Show a film modification's details, with Edit and Delete buttons.
 
     Opens as a dialog. Draws the common info, then the part specific to
-    `modif_type`. Deleting removes the modification and its subtype rows
+    `modif_type`. Edit is a link to `pages/edit_film_modif.py`.
+    Deleting removes the modification and its subtype rows
     in a transaction (writes `AppLog` rows; `FilmModification`
     renumbers the later modifications) and reruns the page.
 
@@ -533,6 +534,10 @@ def film_modif_info(modif_: FilmModification):
         raise RuntimeError(f'Unknown modification type: {modif_.modif_type}')
 
     st.divider()
+    switch_page_bttn(
+        pages.edit_film_modif, label='Edit', icon_='✏️',
+        q_params={IdType.FILM_MODIF: modif_.id},
+        key=f'modif_edit_{modif_.id}')
     # `Charac.last_modif` is `on_delete='RESTRICT'`: the DB refuses to
     # delete a modification that a characterization points to.
     characs = list(modif_.characs)

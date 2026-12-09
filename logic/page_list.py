@@ -104,6 +104,9 @@ class _Pages:
     edit_charac: StreamlitPage = Page(
         '../pages/edit_charac.py', url_path='edit_charac',
         title='Edit Characterisation', icon='🐐')
+    edit_film_modif: StreamlitPage = Page(
+        '../pages/edit_film_modif.py', url_path='edit_film_modif',
+        title='Edit Film Modification', icon='🐐')
 
     admin: StreamlitPage = Page(
         '../pages/admin.py', url_path='admin',
@@ -111,10 +114,6 @@ class _Pages:
     view_logs: StreamlitPage = Page(
         '../pages/view_logs.py', url_path='view_logs',
         title='Logs', icon='🐐')
-
-    test: StreamlitPage = Page(
-        '../pages/test.py', url_path='test',
-        title='Test Page', icon="🐐")
 
     def __iter__(self) -> Iterable[StreamlitPage]:
         """Add 'StreamlitPage' type hint to make it appear in the iteration.

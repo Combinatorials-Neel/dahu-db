@@ -49,7 +49,7 @@ concerned):
 ### Start-up
 
 - **`entry_point.py`**: the main script, given to `streamlit run`. On
-  every run it checks that `user_data/dahu_2.db` exists and has tables,
+  every run it checks that `../user_data/dahu_db.db` exists and has tables,
   then `st.navigation` runs the page matching the URL (`browse_libs.py`
   when there is none). In production it shows a page's error on the web
   page; in development it raises it, so the full traceback appears.
@@ -135,6 +135,14 @@ Edit pages reuse the forms of the "new" pages, prefilled from the object.
   read again from the new file, and the old file is deleted once the
   transaction has succeeded. Reached from the "✏️ Edit" link of the
   library page's characterization dialog.
+- **`edit_film_modif.py`** (`film_modif_id`): updates the
+  `FilmModification` row in place (the id is kept, because
+  characterizations point to it) and replaces only its parts (annealing
+  steps or etching details), which get new ids. The film and the type
+  cannot change; the position in the film's history can (the other
+  modifications are renumbered), and the date must stay between the dates
+  of the neighbouring modifications. Reached from the
+  "✏️ Edit" link of the library page's modification dialog.
 
 ### Other pages
 

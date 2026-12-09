@@ -14,7 +14,7 @@ titles contain the unit that the form uses (see `UnitField.ui_unit`).
 
 from enum import StrEnum
 
-from components.forms.new_library.fields import DepositTempField, \
+from pages.components.forms.new_library.fields import DepositTempField, \
     NominalThicknessField, DepositPowerField, DepositDurationField
 
 
