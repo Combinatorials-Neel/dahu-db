@@ -407,7 +407,13 @@ class StateForm(Form):
 
         self.img_format = get_file_extension(photo_upload_form.file_name)
         buffer = io.BytesIO()
-        target_img.save(buffer, format=self.img_format)
+        img_to_save = target_img
+        if (self.img_format.lower().lstrip('.') in ('jpg', 'jpeg')
+                and target_img.mode not in ('RGB', 'L', 'CMYK')):
+            # JPEG has no alpha channel (RGBA) nor palette (P): Pillow
+            # refuses to write these modes.
+            img_to_save = target_img.convert('RGB')
+        img_to_save.save(buffer, format=self.img_format)
         self.img_bytes = buffer.getvalue()
 
         self.photo_file_name = photo_upload_form.file_name

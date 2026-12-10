@@ -27,8 +27,8 @@ classes."""
 # Create the DB file:
 connexion = sqlite3.connect(DB_PATH)
 
-# Delete backups:
-Snapshot.delete_all_snaps()
 # Create the tables in the DB:
 db.create_tables(dahu_db_models)
+# Delete backups:
+Snapshot.delete_all_snaps()
 
