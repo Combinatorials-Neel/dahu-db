@@ -405,10 +405,13 @@ class StateForm(Form):
         self.length_per_px = pixel_equivalence_form.ratio
         self.target_img = target_img
 
-        self.img_format = get_file_extension(photo_upload_form.file_name)
+        extension = get_file_extension(photo_upload_form.file_name)
+        # Pillow format names differ from extensions (`jpg` -> `JPEG`).
+        self.img_format = Image.registered_extensions().get(
+            '.' + extension.lower().lstrip('.'), extension)
         buffer = io.BytesIO()
         img_to_save = target_img
-        if (self.img_format.lower().lstrip('.') in ('jpg', 'jpeg')
+        if (self.img_format == 'JPEG'
                 and target_img.mode not in ('RGB', 'L', 'CMYK')):
             # JPEG has no alpha channel (RGBA) nor palette (P): Pillow
             # refuses to write these modes.
